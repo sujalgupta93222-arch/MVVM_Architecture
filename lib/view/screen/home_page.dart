@@ -1,21 +1,34 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/placeholder.dart';
-import 'package:flutter/src/widgets/framework.dart';
-import 'package:matcher/matcher.dart';
 
-class Homepage extends StatelessWidget {
-  const Homepage({super.key});
+import 'package:mvvm/viewmodel/product_viewmodel.dart';
+import 'package:provider/provider.dart';
+
+import 'package:flutter/material.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _ProductViewState();
+}
+
+class _ProductViewState extends State<HomePage> {
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Provider se JSON data load
+    Future.microtask(() {
+      Provider.of<ProductViewModel>(context, listen: false)
+          .fetchProducts();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.amber,
-
       appBar: AppBar(
-         title: Text(
-    "Homepage",
-    style: TextStyle(color: Colors.white),
-  ),
+        title: const Text("Products", style: TextStyle(color: Colors.white),),
         actions: [
           TextButton(onPressed: (){
 
@@ -23,56 +36,47 @@ class Homepage extends StatelessWidget {
           ),
         ],
         backgroundColor: Colors.red,
-       
       ),
-      body: SafeArea(
-        child: Center(
-          
-          child: Column(
-            
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-          
-           Container(
-            decoration: BoxDecoration(
-    borderRadius: BorderRadius.circular(15),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black26,   // shadow color
-        spreadRadius: 5,         // shadow ka phailav
-        blurRadius: 10,          // softness
-        offset: Offset(0, 9),
-      ),  
-      ]  // x, y direction of shadow
-      ),
-             child: Card(
-               elevation: 10,
-               shadowColor: Colors.black54,
-               shape: RoundedRectangleBorder(
-                 borderRadius: BorderRadius.circular(15),
-                 
-               ),
-               child: ClipRRect(
-                 borderRadius: BorderRadius.circular(15),
-                 child: Image.network(
-                   'https://picsum.photos/600?random=101',
-                   height: 250,
-                   width: 350,
-                   fit: BoxFit.cover,
-                 ),
-               ),
-             ),
-           ),
+      body: Consumer<ProductViewModel>(
+        builder: (context, vm, child) {
 
-           SizedBox(height: 20,),
-           ElevatedButton(onPressed: (){}, child: Text('Button')),
-          ],
+          // Loading state
+          if (vm.isLoading) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          // Empty state
+          if (vm.products.isEmpty) {
+            return const Center(
+              child: Text("No products found"),
+            );
+          }
+
+          // Data list
+          return ListView.builder(
+            itemCount: vm.products.length,
+            itemBuilder: (context, index) {
+              final product = vm.products[index];
+
+              return Card(
+                margin: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 6),
+                child: ListTile(
+                  title: Text(product.name),
+                  trailing: Text(
+                    "₹ ${product.price}",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-        )),
-
-
-
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

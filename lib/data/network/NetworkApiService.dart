@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+
 import 'package:http/http.dart';
 import 'package:http/http.dart' as http;
 import 'package:mvvm/data/app_excaptions.dart';
@@ -12,11 +13,15 @@ class NetworkApiservices extends BaseApiservices{
 
   //GET API METHOD
   @override
-  Future<dynamic> getGetApiResponse(String url) async{
-    dynamic responsejson;
+  Future getGetApiResponse(String url) async{
+    dynamic responsejson; 
    try{
 
-    final response = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 10));
+    final response = await http.get(Uri.parse(url),
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer QpwL5tke4Pnpja7X4"
+    }).timeout(const Duration(seconds: 10));
 
    responsejson =returnResponse(response);
    }on SocketException{   // isko tab use karte ha jab koi ek specific handle karna ho 
@@ -28,12 +33,12 @@ class NetworkApiservices extends BaseApiservices{
 
    // POST API METHOD
   @override
-  Future<dynamic> getpostApiResponse(String url, dynamic data) async{
+  Future getpostApiResponse(String url, dynamic data) async{
     dynamic responsejson;
      
    try{
 
-    Response response =  await http.post(
+    Response response =  await post(
       Uri.parse(url),
       body: data
     ).timeout(Duration(seconds: 10));
@@ -54,10 +59,9 @@ class NetworkApiservices extends BaseApiservices{
       return responsejson;
       case 400:
       throw BadrequestException(response.body.toString());
+      case 500:
       case 404:
       throw UnauthorisedException(response.body.toString());
-      case 500:
-      throw InvalidinputException(response.body.toString());
       default:
       throw FetchdataException('Error occured while communicating with server'+
       ' with status code '+ response.statusCode.toString());

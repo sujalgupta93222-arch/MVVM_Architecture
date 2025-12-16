@@ -21,7 +21,7 @@ class RoundButton extends StatelessWidget {
          color: AppColors.Buttoncolor,
          ),
         
-        child: Center(child: loading ? CircularProgressIndicator() : Text('$title')),
+        child: Center(child: loading ? CircularProgressIndicator(color: AppColors.whitecolor,) : Text('$title')),
       
       ),
     );
